@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Emerald Palace Awaits...</title>
+
+  <!-- Open Graph / iMessage Preview -->
+  <meta property="og:title" content="A Letter from the Emerald Palace">
+  <meta property="og:description" content="You have been summoned to the Six of Crows Book Club. Break the seal to read your invitation.">
+  <meta property="og:image" content="https://daelyn-arch.github.io/emerald-palace-bookclub/og-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://daelyn-arch.github.io/emerald-palace-bookclub/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="A Letter from the Emerald Palace">
+  <meta name="twitter:description" content="You have been summoned to the Six of Crows Book Club. Break the seal to read your invitation.">
+  <meta name="twitter:image" content="https://daelyn-arch.github.io/emerald-palace-bookclub/og-preview.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Uncial+Antiqua&display=swap" rel="stylesheet">
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 50% 80%, #0d1f0d, #040a04 70%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      font-family: 'Cormorant Garamond', serif;
+      color: #e8dcc0;
+      transition: filter 1.5s ease;
+    }
+
+    body.state-responded-decline {
+      filter: grayscale(0.5) brightness(0.7);
+    }
+
+    /* ── SVG Filter for Silk Grain ── */
+    .svg-filters { position: absolute; width: 0; height: 0; }
+
+    /* ── Ambient Particles (Gold Coins & Green Sparkles) ── */
+    #particles-container {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .ambient-particle {
+      position: absolute;
+      border-radius: 50%;
+      animation: floatParticle var(--duration) var(--delay) infinite ease-in-out;
+      opacity: 0;
+    }
+
+    .ambient-particle.coin {
+      border-radius: 2px;
+      background: radial-gradient(circle, rgba(255, 215, 100, 0.9), rgba(184, 134, 11, 0.6));
+      box-shadow: 0 0 4px rgba(255, 215, 0, 0.4);
+    }
+
+    .ambient-particle.sparkle {
+      background: radial-gradient(circle, rgba(80, 200, 120, 0.9), transparent);
+    }
+
+    @keyframes floatParticle {
+      0% { transform: translate(0, 0) scale(0) rotate(0deg); opacity: 0; }
+      15% { opacity: var(--max-opacity, 0.8); transform: scale(1) rotate(var(--rot, 0deg)); }
+      85% { opacity: var(--max-opacity, 0.8); }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0) rotate(calc(var(--rot, 0deg) + 180deg)); opacity: 0; }
+    }
+
+    /* ── Scene ── */
+    #scene {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 2;
+    }
+
+    /* ── Strongbox Wrapper ── */
+    #chest-wrapper {
+      position: relative;
+      cursor: pointer;
+      perspective: 800px;
+      margin-bottom: 30px;
+    }
+
+    body.state-letter-open #chest-wrapper,
+    body.state-responded #chest-wrapper,
+    body.state-responded-decline #chest-wrapper {
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    /* ── Strongbox Glow ── */
+    #chest-glow {
+      position: absolute;
+      bottom: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 250px;
+      height: 80px;
+      background: radial-gradient(ellipse, rgba(0, 200, 80, 0.35), transparent 70%);
+      border-radius: 50%;
+      animation: glowPulse 2.5s infinite ease-in-out;
+      z-index: -1;
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { opacity: 0.5; transform: translateX(-50%) scale(1); }
+      50% { opacity: 1; transform: translateX(-50%) scale(1.15); }
+    }
+
+    /* ── Envelope ── */
+    #chest {
+      width: 260px;
+      height: 200px;
+      position: relative;
+      animation: chestBob 3s infinite ease-in-out;
+    }
+
+    @keyframes chestBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    body.state-chest-open #chest,
+    body.state-letter-rise #chest,
+    body.state-letter-open #chest {
+      animation: none;
+      transform: translateY(0);
+    }
+
+    /* ── Envelope Body ── */
+    .envelope-body {
+      width: 260px;
+      height: 140px;
+      position: absolute;
+      bottom: 0;
+      border-radius: 4px;
+      border: 3px solid #b8953a;
+      background:
+        linear-gradient(180deg, #1a7a40 0%, #146830 40%, #105828 80%, #0a3818 100%);
+      box-shadow:
+        0 8px 24px rgba(0,0,0,0.45),
+        inset 0 1px 0 rgba(255,255,255,0.06),
+        inset 0 0 40px rgba(0, 40, 20, 0.3);
+    }
+
+    /* V-fold lines */
+    .vfold {
+      position: absolute;
+      height: 1.5px;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .vfold-left {
+      top: 0; left: 0;
+      width: 186px;
+      transform-origin: top left;
+      transform: rotate(47deg);
+      background: linear-gradient(90deg, rgba(184,149,58,0.35), rgba(184,149,58,0.15), transparent);
+    }
+    .vfold-right {
+      top: 0; right: 0;
+      width: 186px;
+      transform-origin: top right;
+      transform: rotate(-47deg);
+      background: linear-gradient(-90deg, rgba(184,149,58,0.35), rgba(184,149,58,0.15), transparent);
+    }
+
+    /* Gold diamond where V-folds meet */
+    .vfold-diamond {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      transform: translateX(-50%) rotate(45deg);
+      background: rgba(184, 149, 58, 0.3);
+      border: 1px solid rgba(184, 149, 58, 0.2);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* ── Flap (triangle) ── */
+    .chest-lid-wrapper {
+      position: absolute;
+      bottom: 50px;
+      width: 260px;
+      height: 90px;
+      transform-origin: top center;
+      transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 2;
+      filter: drop-shadow(0 1px 0 #b8953a) drop-shadow(0 -1px 0 #b8953a) drop-shadow(1px 0 0 #b8953a) drop-shadow(-1px 0 0 #b8953a);
+    }
+
+    .envelope-flap {
+      width: 100%;
+      height: 100%;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      background: linear-gradient(180deg, #1c8844 0%, #167035 40%, #0e5428 80%, #0a3818 100%);
+      position: relative;
+    }
+
+    /* Subtle center fold line on flap */
+    .envelope-flap::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 1px;
+      height: 85%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(0,0,0,0.1));
+      pointer-events: none;
+    }
+
+    body.state-chest-open .chest-lid-wrapper,
+    body.state-letter-rise .chest-lid-wrapper,
+    body.state-letter-open .chest-lid-wrapper,
+    body.state-responded .chest-lid-wrapper,
+    body.state-responded-decline .chest-lid-wrapper {
+      transform: scaleY(-1);
+    }
+
+    /* Interior paper visible when flap opens */
+    #chest-interior-glow {
+      position: absolute;
+      bottom: 60px;
+      left: 10%;
+      width: 80%;
+      height: 56px;
+      background: linear-gradient(180deg, #f2e6ce, #e8daba 60%, #dcd0a8);
+      border-radius: 2px 2px 6px 6px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+      box-shadow: inset 0 2px 8px rgba(120, 90, 40, 0.12), 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    body.state-chest-open #chest-interior-glow,
+    body.state-letter-rise #chest-interior-glow {
+      opacity: 1;
+    }
+
+    /* ── Wax Seal ── */
+    .chest-lock {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      transition: all 0.4s ease;
+    }
+
+    .wax-seal {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 32%, #2ecc71, #15803d 40%, #0d5e2d 80%, #0a4020);
+      border: 2.5px solid rgba(184, 149, 58, 0.7);
+      box-shadow:
+        0 2px 8px rgba(0,0,0,0.4),
+        inset 0 -2px 4px rgba(0,0,0,0.2),
+        inset 0 2px 4px rgba(100, 220, 140, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* Inner raised rim */
+    .wax-seal::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(184, 149, 58, 0.3);
+    }
+
+    .wax-seal span {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffd700;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+      letter-spacing: 0.5px;
+      z-index: 1;
+    }
+
+    body.state-chest-open .chest-lock,
+    body.state-letter-rise .chest-lock,
+    body.state-letter-open .chest-lock,
+    body.state-responded .chest-lock,
+    body.state-responded-decline .chest-lock {
+      transform: translateX(-50%) translateY(20px) rotate(25deg);
+      opacity: 0;
+    }
+
+    /* ── Loot Burst ── */
+    #loot-burst {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%) translateY(-30px);
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(0, 220, 100, 0.5), rgba(0, 180, 80, 0.2) 40%, transparent 70%);
+      border-radius: 50%;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body.state-chest-open #loot-burst,
+    body.state-letter-rise #loot-burst {
+      animation: lootBurst 1.2s ease-out forwards;
+    }
+
+    @keyframes lootBurst {
+      0% { opacity: 0; transform: translateX(-50%) translateY(-30px) scale(0.3); }
+      30% { opacity: 1; }
+      100% { opacity: 0; transform: translateX(-50%) translateY(-30px) scale(1.5); }
+    }
+
+    /* ── Burst Particles ── */
+    .burst-particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* ── Card/Scroll Container (rising from strongbox) ── */
+    #letter-container {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(60px) scale(0);
+      width: 80px;
+      height: 100px;
+      cursor: pointer;
+      opacity: 0;
+      transition: all 0.8s cubic-bezier(0.34, 1.2, 0.64, 1);
+      z-index: 6;
+    }
+
+    body.state-letter-rise #letter-container {
+      transform: translateX(-50%) translateY(-40px) scale(1);
+      opacity: 1;
+    }
+
+    .scroll-body {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #f4e8d0, #e4d4b0);
+      border-radius: 3px;
+      border: 2px solid #b8953a;
+      box-shadow:
+        0 0 20px rgba(255, 215, 100, 0.4),
+        inset 0 0 10px rgba(180, 160, 120, 0.15);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scroll-body::before,
+    .scroll-body::after {
+      content: '';
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(184, 149, 58, 0.5), transparent);
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .scroll-body::before { top: 10px; }
+    .scroll-body::after { bottom: 10px; }
+
+    .scroll-seal {
+      width: 28px;
+      height: 28px;
+      background: radial-gradient(circle at 40% 35%, #0d6b34, #083318);
+      border-radius: 50%;
+      border: 2px solid #b8953a;
+      box-shadow: 0 0 8px rgba(184, 149, 58, 0.4);
+      z-index: 1;
+    }
+
+    .scroll-seal::after {
+      content: 'EP';
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      font-family: 'Cinzel Decorative', serif;
+      color: #ffd700;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    body.state-letter-rise #letter-container .scroll-body {
+      animation: scrollShimmer 2s infinite ease-in-out;
+    }
+
+    @keyframes scrollShimmer {
+      0%, 100% { box-shadow: 0 0 20px rgba(255, 215, 100, 0.4), inset 0 0 10px rgba(180, 160, 120, 0.15); }
+      50% { box-shadow: 0 0 30px rgba(255, 215, 100, 0.7), inset 0 0 15px rgba(180, 160, 120, 0.25); }
+    }
+
+    /* ── Click Prompt ── */
+    #click-prompt {
+      font-family: 'Uncial Antiqua', cursive;
+      font-size: 1.2rem;
+      color: #2ecc71;
+      text-shadow: 0 0 15px rgba(46, 204, 113, 0.5);
+      animation: promptPulse 2.5s infinite ease-in-out;
+      text-align: center;
+      padding: 0 20px;
+    }
+
+    @keyframes promptPulse {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+
+    body.state-letter-open #click-prompt,
+    body.state-responded #click-prompt,
+    body.state-responded-decline #click-prompt {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    body.state-responded #scene,
+    body.state-responded-decline #scene {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    /* ── Fullscreen Letter Overlay ── */
+    #letter-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(2, 8, 4, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+      padding: 20px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    body.state-letter-open #letter-overlay {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* ── Invitation Card ── */
+    #letter-fullscreen {
+      width: 100%;
+      max-width: 640px;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(0, 80, 40, 0.15), transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(0, 80, 40, 0.12), transparent 50%),
+        radial-gradient(circle at 50% 10%, rgba(0, 60, 30, 0.1), transparent 40%),
+        linear-gradient(180deg, #0c3a1e 0%, #0a3018 30%, #082810 70%, #061e0c 100%);
+      border-radius: 8px;
+      padding: 50px 45px;
+      position: relative;
+      box-shadow:
+        inset 0 0 40px rgba(0, 60, 30, 0.4),
+        inset 0 0 80px rgba(0, 40, 20, 0.2),
+        0 20px 60px rgba(0, 0, 0, 0.6),
+        0 0 30px rgba(0, 200, 100, 0.15);
+      transform: scaleY(0);
+      transform-origin: top center;
+      transition: transform 0.7s cubic-bezier(0.34, 1.2, 0.64, 1);
+      filter: url(#silk-grain);
+      margin: auto;
+      flex-shrink: 0;
+    }
+
+    body.state-letter-open #letter-fullscreen {
+      transform: scaleY(1);
+    }
+
+    /* Gold border frame */
+    #letter-fullscreen::before {
+      content: '';
+      position: absolute;
+      top: -2px; left: -2px; right: -2px; bottom: -2px;
+      border: 3px solid #b8953a;
+      border-radius: 10px;
+      pointer-events: none;
+    }
+
+    /* Inner gold border line */
+    #letter-fullscreen::after {
+      content: '';
+      position: absolute;
+      top: 10px; left: 10px; right: 10px; bottom: 10px;
+      border: 1px solid rgba(184, 149, 58, 0.3);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    /* ── Corner Flourishes ── */
+    .corner-flourish {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      pointer-events: none;
+    }
+    .corner-flourish::before,
+    .corner-flourish::after {
+      content: '';
+      position: absolute;
+      background: #b8953a;
+    }
+    .corner-flourish::before {
+      width: 30px; height: 2px;
+    }
+    .corner-flourish::after {
+      width: 2px; height: 30px;
+    }
+    .corner-tl { top: 16px; left: 16px; }
+    .corner-tl::before { top: 0; left: 0; }
+    .corner-tl::after { top: 0; left: 0; }
+    .corner-tr { top: 16px; right: 16px; }
+    .corner-tr::before { top: 0; right: 0; }
+    .corner-tr::after { top: 0; right: 0; }
+    .corner-bl { bottom: 16px; left: 16px; }
+    .corner-bl::before { bottom: 0; left: 0; }
+    .corner-bl::after { bottom: 0; left: 0; }
+    .corner-br { bottom: 16px; right: 16px; }
+    .corner-br::before { bottom: 0; right: 0; }
+    .corner-br::after { bottom: 0; right: 0; }
+
+    /* ── Coin Divider ── */
+    .coin-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 20px auto;
+      opacity: 0;
+    }
+    .coin-divider .line {
+      flex: 1;
+      max-width: 100px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #b8953a, transparent);
+    }
+    .coin-divider .coin-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, #f8e060, #b8860b);
+      border: 1px solid #8B6914;
+      box-shadow: 0 0 6px rgba(255, 215, 0, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      color: #6c4c0c;
+      font-weight: 700;
+      font-family: 'Cinzel Decorative', serif;
+    }
+
+    /* ── Letter Text ── */
+    .letter-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #ffd700;
+      text-align: center;
+      margin-bottom: 6px;
+      opacity: 0;
+      transform: translateY(15px);
+      line-height: 1.4;
+      text-shadow: 0 0 20px rgba(255, 215, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .letter-subtitle {
+      font-family: 'Uncial Antiqua', cursive;
+      font-size: 0.9rem;
+      color: #2ecc71;
+      text-align: center;
+      margin-bottom: 30px;
+      opacity: 0;
+      transform: translateY(15px);
+      text-shadow: 0 0 10px rgba(46, 204, 113, 0.3);
+    }
+
+    .letter-divider {
+      width: 60%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #b8953a, transparent);
+      margin: 0 auto 25px;
+      opacity: 0;
+    }
+
+    .letter-line {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      color: #d4ccb0;
+      line-height: 1.8;
+      margin-bottom: 10px;
+      opacity: 0;
+      transform: translateY(15px);
+    }
+
+    .letter-line.greeting {
+      font-family: 'Uncial Antiqua', cursive;
+      font-size: 1.1rem;
+      color: #e8dcc0;
+      margin-bottom: 18px;
+    }
+
+    .letter-line.highlight {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #ffd700;
+      text-align: center;
+      margin: 20px 0;
+      text-shadow: 0 0 15px rgba(255, 215, 0, 0.25);
+      letter-spacing: 2px;
+    }
+
+    .letter-line.question {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.15rem;
+      color: #2ecc71;
+      text-align: center;
+      margin: 25px 0 15px;
+      font-weight: 700;
+      text-shadow: 0 0 12px rgba(46, 204, 113, 0.3);
+    }
+
+    .letter-line.signature {
+      text-align: right;
+      margin-top: 25px;
+      font-style: italic;
+      color: #b8a88a;
+    }
+
+    .letter-line.sign-name {
+      text-align: right;
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.1rem;
+      color: #ffd700;
+      text-shadow: 0 0 8px rgba(255, 215, 0, 0.2);
+    }
+
+    .letter-line.sign-title {
+      text-align: right;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.95rem;
+      font-style: italic;
+      color: #8a9a7a;
+      margin-top: 2px;
+    }
+
+    body.state-letter-open .letter-reveal {
+      animation: revealLine 0.5s ease forwards;
+      animation-delay: var(--reveal-delay);
+    }
+
+    @keyframes revealLine {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Buttons ── */
+    .button-container {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      margin-top: 35px;
+      flex-wrap: wrap;
+      opacity: 0;
+      transform: translateY(15px);
+    }
+
+    .rpg-btn {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 14px 32px;
+      border: 2px solid;
+      border-radius: 6px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      min-width: 180px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .rpg-btn::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .rpg-btn:hover::before {
+      left: 100%;
+    }
+
+    .btn-accept {
+      background: linear-gradient(180deg, #1a6b3a, #0d4d25);
+      border-color: #2ecc71;
+      color: #c8f0d8;
+      box-shadow: 0 0 15px rgba(46, 204, 113, 0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+
+    .btn-accept:hover {
+      background: linear-gradient(180deg, #22884a, #1a6b3a);
+      box-shadow: 0 0 25px rgba(46, 204, 113, 0.5), inset 0 1px 0 rgba(255,255,255,0.15);
+      transform: translateY(-2px);
+    }
+
+    .btn-decline {
+      background: linear-gradient(180deg, #3d3d30, #2a2a20);
+      border-color: #7a7a60;
+      color: #c0c0a0;
+      box-shadow: 0 0 10px rgba(120, 120, 80, 0.2), inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+
+    .btn-decline:hover {
+      background: linear-gradient(180deg, #4d4d3a, #3d3d30);
+      box-shadow: 0 0 18px rgba(120, 120, 80, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .rpg-btn:active { transform: translateY(1px); }
+
+    /* ── Response Overlay ── */
+    #response-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: radial-gradient(ellipse at 50% 80%, #0d1f0d, #040a04 70%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+      padding: 30px;
+      text-align: center;
+    }
+
+    body.state-responded #response-overlay,
+    body.state-responded-decline #response-overlay {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .response-icon {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      animation: iconBounce 0.8s ease;
+    }
+
+    @keyframes iconBounce {
+      0% { transform: scale(0); }
+      50% { transform: scale(1.3); }
+      70% { transform: scale(0.9); }
+      100% { transform: scale(1); }
+    }
+
+    .response-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 2rem;
+      margin-bottom: 15px;
+    }
+
+    .response-message {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      max-width: 500px;
+      line-height: 1.7;
+      opacity: 0.9;
+    }
+
+    .response-accept .response-title {
+      color: #ffd700;
+      text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+    }
+
+    .response-decline .response-title {
+      color: #8a9a7a;
+    }
+
+    .response-decline .response-message {
+      color: #a0a08a;
+    }
+
+    #email-status {
+      margin-top: 20px;
+      font-size: 0.9rem;
+      opacity: 0.7;
+    }
+
+    #email-status a {
+      color: #2ecc71;
+    }
+
+    /* ── Celebration Particles ── */
+    .celebration-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 250;
+      border-radius: 2px;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      #chest { transform: scale(0.8); }
+      @keyframes chestBob {
+        0%, 100% { transform: scale(0.8) translateY(0); }
+        50% { transform: scale(0.8) translateY(-8px); }
+      }
+      body.state-chest-open #chest,
+      body.state-letter-rise #chest,
+      body.state-letter-open #chest { animation: none; transform: scale(0.8); }
+      #click-prompt { font-size: 1rem; }
+      #letter-fullscreen { padding: 35px 28px; }
+      .letter-title { font-size: 1.2rem; }
+      .letter-line { font-size: 0.95rem; }
+      .rpg-btn { min-width: 150px; padding: 12px 24px; font-size: 0.9rem; }
+      .response-title { font-size: 1.5rem; }
+    }
+
+    @media (max-width: 480px) {
+      #chest { transform: scale(0.65); }
+      @keyframes chestBob {
+        0%, 100% { transform: scale(0.65) translateY(0); }
+        50% { transform: scale(0.65) translateY(-8px); }
+      }
+      body.state-chest-open #chest,
+      body.state-letter-rise #chest,
+      body.state-letter-open #chest { animation: none; transform: scale(0.65); }
+      #letter-fullscreen { padding: 25px 18px; }
+      .letter-title { font-size: 1rem; }
+      .letter-subtitle { font-size: 0.8rem; }
+      .letter-line { font-size: 0.9rem; }
+      .letter-line.highlight { font-size: 0.95rem; }
+      .rpg-btn { min-width: 130px; padding: 12px 20px; font-size: 0.85rem; }
+      .button-container { gap: 12px; }
+    }
+
+    /* ── Loading State ── */
+    .rpg-btn.loading {
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .rpg-btn.loading::after {
+      content: '...';
+      animation: loadDots 1s infinite;
+    }
+
+    @keyframes loadDots {
+      0% { content: '.'; }
+      33% { content: '..'; }
+      66% { content: '...'; }
+    }
+  </style>
+</head>
+<body class="state-idle">
+
+  <!-- SVG Filter for Silk Texture -->
+  <svg class="svg-filters">
+    <filter id="silk-grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" result="noise"/>
+      <feDiffuseLighting in="noise" lighting-color="#0c3a1e" surfaceScale="1" result="lit">
+        <feDistantLight azimuth="45" elevation="55"/>
+      </feDiffuseLighting>
+      <feComposite in="SourceGraphic" in2="lit" operator="arithmetic" k1="0.85" k2="0.25" k3="0" k4="0"/>
+    </filter>
+  </svg>
+
+  <!-- Ambient Particles -->
+  <div id="particles-container"></div>
+
+  <!-- Main Scene -->
+  <div id="scene">
+    <div id="chest-wrapper" onclick="handleChestClick()">
+      <div id="chest-glow"></div>
+      <div id="chest">
+        <div class="chest-lid-wrapper">
+          <div class="envelope-flap"></div>
+        </div>
+        <div id="chest-interior-glow"></div>
+        <div class="envelope-body">
+          <div class="vfold vfold-left"></div>
+          <div class="vfold vfold-right"></div>
+          <div class="vfold-diamond"></div>
+        </div>
+        <div class="chest-lock">
+          <div class="wax-seal"><span>EP</span></div>
+        </div>
+      </div>
+      <div id="loot-burst"></div>
+      <div id="letter-container" onclick="handleScrollClick(event)">
+        <div class="scroll-body">
+          <div class="scroll-seal"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="click-prompt">A letter from the Emerald Palace... click to open</div>
+  </div>
+
+  <!-- Fullscreen Letter Overlay -->
+  <div id="letter-overlay">
+    <div id="letter-fullscreen">
+      <!-- Corner Flourishes -->
+      <div class="corner-flourish corner-tl"></div>
+      <div class="corner-flourish corner-tr"></div>
+      <div class="corner-flourish corner-bl"></div>
+      <div class="corner-flourish corner-br"></div>
+
+      <div class="letter-title letter-reveal" style="--reveal-delay: 0.3s">~ An Exclusive Summons ~</div>
+      <div class="letter-subtitle letter-reveal" style="--reveal-delay: 0.5s">From the Emerald Palace &bull; Fifth Harbor &bull; Ketterdam</div>
+      <div class="letter-divider letter-reveal" style="--reveal-delay: 0.7s"></div>
+
+      <div class="letter-line greeting letter-reveal" style="--reveal-delay: 0.9s">Esteemed Guest,</div>
+
+      <div class="letter-line letter-reveal" style="--reveal-delay: 1.1s">The gilded doors of the Emerald Palace shall be thrown open for a most singular occasion. Amid the glitter of coin and the rustle of green silk, a gathering of rare minds is requested.</div>
+
+      <div class="letter-line letter-reveal" style="--reveal-delay: 1.4s">By the cordial invitation of <strong style="color: #ffd700;">Daelyn Pedroza</strong>, Squire of the Rolling Hills, you are summoned to an evening of literary discourse and spirited debate.</div>
+
+      <div class="coin-divider letter-reveal" style="--reveal-delay: 1.65s">
+        <div class="line"></div>
+        <div class="coin-icon">K</div>
+        <div class="coin-icon">&#9830;</div>
+        <div class="coin-icon">K</div>
+        <div class="line"></div>
+      </div>
+
+      <div class="letter-line highlight letter-reveal" style="--reveal-delay: 1.7s">&#9830; SIX OF CROWS BOOK CLUB &#9830;</div>
+
+      <div class="letter-line highlight letter-reveal" style="--reveal-delay: 1.85s; font-size: 1.05rem;">7:00 PM &bull; The Manor of the Rolling Hills</div>
+
+      <div class="coin-divider letter-reveal" style="--reveal-delay: 2.0s">
+        <div class="line"></div>
+        <div class="coin-icon">K</div>
+        <div class="coin-icon">&#9830;</div>
+        <div class="coin-icon">K</div>
+        <div class="line"></div>
+      </div>
+
+      <div class="letter-line letter-reveal" style="--reveal-delay: 2.15s">We shall raise our glasses and sharpen our wits as we dissect the price of freedom, the weight of betrayal, and the question of whether a crew of outcasts can pull off the impossible. Every chapter a gamble, every page a new hand dealt. The buy-in? Only your wit, your finest attire &mdash; or your most inconspicuous. In Ketterdam, one never knows which will serve better.</div>
+
+      <div class="letter-line question letter-reveal" style="--reveal-delay: 2.75s">Will you take a seat at the table?</div>
+
+      <div class="letter-line letter-reveal" style="--reveal-delay: 3.05s"><em style="color: #8a9a7a;">No mourners, no funerals.</em></div>
+
+      <div class="letter-line signature letter-reveal" style="--reveal-delay: 3.35s">With calculated hospitality,</div>
+      <div class="letter-line sign-name letter-reveal" style="--reveal-delay: 3.55s">Daelyn Pedroza</div>
+      <div class="letter-line sign-title letter-reveal" style="--reveal-delay: 3.65s">Squire of the Rolling Hills</div>
+
+      <!-- Buttons -->
+      <div class="button-container letter-reveal" style="--reveal-delay: 3.95s">
+        <button class="rpg-btn btn-accept" onclick="handleResponse('accept')">&#9830; Take a Seat</button>
+        <button class="rpg-btn btn-decline" onclick="handleResponse('decline')">Fold This Hand</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Response Overlay -->
+  <div id="response-overlay">
+    <div id="response-content"></div>
+  </div>
+
+  <script>
+
+    // ══════════════════════════════════════════════════════
+    //  State Machine
+    // ══════════════════════════════════════════════════════
+    const STATES = {
+      IDLE: 'state-idle',
+      CHEST_OPEN: 'state-chest-open',
+      LETTER_RISE: 'state-letter-rise',
+      LETTER_OPEN: 'state-letter-open',
+      RESPONDED: 'state-responded',
+      RESPONDED_DECLINE: 'state-responded-decline'
+    };
+
+    let currentState = STATES.IDLE;
+
+    function setState(newState) {
+      document.body.classList.remove(currentState);
+      currentState = newState;
+      document.body.classList.add(currentState);
+    }
+
+    // ══════════════════════════════════════════════════════
+    //  Strongbox Click
+    // ══════════════════════════════════════════════════════
+    function handleChestClick() {
+      if (currentState !== STATES.IDLE) return;
+
+      setState(STATES.CHEST_OPEN);
+      spawnBurstParticles(30);
+
+      setTimeout(() => {
+        setState(STATES.LETTER_RISE);
+        document.getElementById('click-prompt').textContent = 'Read the invitation...';
+      }, 1500);
+    }
+
+    // ══════════════════════════════════════════════════════
+    //  Card Click
+    // ══════════════════════════════════════════════════════
+    function handleScrollClick(e) {
+      e.stopPropagation();
+      if (currentState !== STATES.LETTER_RISE) return;
+
+      setState(STATES.LETTER_OPEN);
+    }
+
+    // ══════════════════════════════════════════════════════
+    //  Response Handler
+    // ══════════════════════════════════════════════════════
+    function handleResponse(decision) {
+      const buttons = document.querySelectorAll('.rpg-btn');
+      buttons.forEach(btn => btn.classList.add('loading'));
+
+      const isAccept = decision === 'accept';
+      const responseText = isAccept
+        ? 'Guest has ACCEPTED the invitation to the Emerald Palace Book Club!'
+        : 'Guest has respectfully declined the invitation.';
+
+      sendEmail(decision, responseText).then(success => {
+        if (isAccept) {
+          setState(STATES.RESPONDED);
+          spawnCelebrationParticles();
+        } else {
+          setState(STATES.RESPONDED_DECLINE);
+        }
+
+        showResponseScreen(isAccept, success);
+      });
+    }
+
+    function showResponseScreen(isAccept, emailSuccess) {
+      const content = document.getElementById('response-content');
+
+      if (isAccept) {
+        content.className = 'response-accept';
+        content.innerHTML = `
+          <div class="response-icon">&#9830;</div>
+          <div class="response-title">A Seat at the Table!</div>
+          <div class="response-message">
+            The Palace welcomes you! Daelyn will be delighted to count you among
+            the evening's guests. Prepare your theories, sharpen your wit, and
+            ready yourself for an evening worthy of the Barrel's finest.
+            <br><br>
+            <em>No mourners, no funerals.</em>
+          </div>
+          <div id="email-status">${emailSuccess
+            ? 'Your response has been delivered by crow.'
+            : 'The crow got lost! <a href="mailto:daelyn@thex1.com?subject=Book Club RSVP - Accepted!&body=I accept the invitation to the Six of Crows Book Club!">Click here to send your response manually.</a>'
+          }</div>
+        `;
+      } else {
+        content.className = 'response-decline';
+        content.innerHTML = `
+          <div class="response-icon">&#128220;</div>
+          <div class="response-title">The Table Will Miss You...</div>
+          <div class="response-message">
+            The cards are dealt without you this time, but the Palace doors
+            remain open. Should fortune change your mind, a seat shall be
+            kept warm and the kruge will flow regardless.
+          </div>
+          <div id="email-status">${emailSuccess
+            ? 'Your response has been delivered by crow.'
+            : 'The crow got lost! <a href="mailto:daelyn@thex1.com?subject=Book Club RSVP - Declined&body=I must respectfully decline, but I wish you a wonderful evening at the Emerald Palace.">Click here to send your response manually.</a>'
+          }</div>
+        `;
+      }
+    }
+
+    // ══════════════════════════════════════════════════════
+    //  Email Integration (FormSubmit.co)
+    // ══════════════════════════════════════════════════════
+    async function sendEmail(decision, responseText) {
+      try {
+        const res = await fetch('https://formsubmit.co/ajax/daelyn@thex1.com', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            _subject: 'Emerald Palace Book Club RSVP: ' + decision.toUpperCase(),
+            decision: decision,
+            response: responseText,
+            timestamp: new Date().toLocaleString()
+          })
+        });
+        const data = await res.json();
+        return data.success === 'true' || data.success === true;
+      } catch (err) {
+        console.error('FormSubmit error:', err);
+        return false;
+      }
+    }
+
+    // No pixel art needed — envelope is pure CSS
+
+    // ══════════════════════════════════════════════════════
+    //  Ambient Particles (Gold Coins & Green Sparkles)
+    // ══════════════════════════════════════════════════════
+    function createAmbientParticles() {
+      const container = document.getElementById('particles-container');
+      const count = window.innerWidth < 768 ? 15 : 40;
+
+      for (let i = 0; i < count; i++) {
+        const particle = document.createElement('div');
+        const isCoin = Math.random() < 0.4;
+        particle.className = 'ambient-particle ' + (isCoin ? 'coin' : 'sparkle');
+
+        const x = Math.random() * 100;
+        const y = Math.random() * 100;
+        const duration = 4 + Math.random() * 6;
+        const delay = Math.random() * duration;
+        const dx = (Math.random() - 0.5) * 120;
+        const dy = -30 - Math.random() * 80;
+        const size = isCoin ? (3 + Math.random() * 4) : (2 + Math.random() * 4);
+        const maxOpacity = 0.3 + Math.random() * 0.5;
+        const rot = Math.random() * 360;
+
+        particle.style.cssText = `
+          left: ${x}%;
+          top: ${y}%;
+          width: ${isCoin ? size * 1.2 : size}px;
+          height: ${size}px;
+          --duration: ${duration}s;
+          --delay: ${-delay}s;
+          --dx: ${dx}px;
+          --dy: ${dy}px;
+          --max-opacity: ${maxOpacity};
+          --rot: ${rot}deg;
+        `;
+
+        container.appendChild(particle);
+      }
+    }
+
+    // ══════════════════════════════════════════════════════
+    //  Burst Particles (strongbox open)
+    // ══════════════════════════════════════════════════════
+    function spawnBurstParticles(count) {
+      const wrapper = document.getElementById('chest-wrapper');
+      const rect = wrapper.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2 - 20;
+
+      for (let i = 0; i < count; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'burst-particle';
+
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const distance = 60 + Math.random() * 120;
+        const size = 3 + Math.random() * 5;
+        // Mix of green and gold burst
+        const isGold = Math.random() < 0.5;
+        const hue = isGold ? (40 + Math.random() * 20) : (120 + Math.random() * 30);
+        const duration = 0.6 + Math.random() * 0.6;
+
+        particle.style.cssText = `
+          left: ${cx}px;
+          top: ${cy}px;
+          width: ${size}px;
+          height: ${size}px;
+          background: hsl(${hue}, 80%, 55%);
+          box-shadow: 0 0 ${size * 2}px hsl(${hue}, 80%, 55%);
+          position: fixed;
+        `;
+
+        document.body.appendChild(particle);
+
+        const destX = cx + Math.cos(angle) * distance;
+        const destY = cy + Math.sin(angle) * distance;
+
+        particle.animate([
+          { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+          { transform: `translate(${destX - cx}px, ${destY - cy}px) scale(0)`, opacity: 0 }
+        ], {
+          duration: duration * 1000,
+          easing: 'cubic-bezier(0, 0.5, 0.5, 1)',
+          fill: 'forwards'
+        });
+
+        setTimeout(() => particle.remove(), duration * 1000 + 100);
+      }
+    }
+
+    // ══════════════════════════════════════════════════════
+    //  Celebration Particles (accept)
+    // ══════════════════════════════════════════════════════
+    function spawnCelebrationParticles() {
+      const colors = ['#ffd700', '#2ecc71', '#50c878', '#f8e060', '#b8860b', '#1a6b3a', '#e8c83c'];
+
+      function burst() {
+        for (let i = 0; i < 50; i++) {
+          const particle = document.createElement('div');
+          particle.className = 'celebration-particle';
+
+          const x = Math.random() * window.innerWidth;
+          const size = 4 + Math.random() * 8;
+          const color = colors[Math.floor(Math.random() * colors.length)];
+          const duration = 2 + Math.random() * 2;
+          const drift = (Math.random() - 0.5) * 200;
+
+          particle.style.cssText = `
+            left: ${x}px;
+            top: -10px;
+            width: ${size}px;
+            height: ${size * (0.5 + Math.random())}px;
+            background: ${color};
+            box-shadow: 0 0 ${size}px ${color};
+          `;
+
+          document.body.appendChild(particle);
+
+          particle.animate([
+            { transform: `translate(0, 0) rotate(0deg)`, opacity: 1 },
+            { transform: `translate(${drift}px, ${window.innerHeight + 20}px) rotate(${360 + Math.random() * 360}deg)`, opacity: 0.3 }
+          ], {
+            duration: duration * 1000,
+            easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+            fill: 'forwards'
+          });
+
+          setTimeout(() => particle.remove(), duration * 1000 + 100);
+        }
+      }
+
+      burst();
+      setTimeout(burst, 500);
+      setTimeout(burst, 1200);
+    }
+
+    // ══════════════════════════════════════════════════════
+    //  Initialize
+    // ══════════════════════════════════════════════════════
+    createAmbientParticles();
+  </script>
+</body>
+</html>
